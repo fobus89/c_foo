@@ -1,14 +1,14 @@
 #include "parser.h"
 #include <stdint.h>
 
-typedef struct binary_expr
+typedef struct
 {
     token_type_t op;
     expr_t *left;
     expr_t *right;
 } binary_expr_t;
 
-typedef struct number_expr
+typedef struct
 {
     int64_t value;
 } number_expr_t;

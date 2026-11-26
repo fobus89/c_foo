@@ -91,9 +91,9 @@ expr_t nud_ident_literal(parser_t *p)
 int main(void)
 {
 
-  struct expr2 ex = {.data = 1, .eval = read_file};
+  // struct expr2 ex = {.data = 1, .eval = read_file};
 
-  return 0;
+  // return 0;
   char *data = NULL;
 
   if (read_file("test.txt", &data) != 0)

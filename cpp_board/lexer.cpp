@@ -2,6 +2,7 @@
 #include <lexer.h>
 #include <expected>
 // #include <string>
+#include <unicode/utf8.h>
 
 enum class LexerError
 {
@@ -27,6 +28,14 @@ Result Lexer::nextToken()
 
     const auto ch = static_cast<unsigned char>(data[pos]);
 
+    if (ch < 0x80)
+    {
+    }
+
+    const auto *bytes = reinterpret_cast<const std::uint8_t *>(data.data() + pos);
+    const auto available = static_cast<std::int32_t>(
+        std::min<std::size_t>(4, data.size() - pos));
+
     if (std::isdigit(ch))
     {
         return readNumber();
@@ -38,6 +47,10 @@ Result Lexer::nextToken()
     }
 
     return readIdent();
+}
+
+Result Lexer::readUTF8()
+{
 }
 
 Result Lexer::readNumber()

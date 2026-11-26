@@ -25,3 +25,58 @@ if (ch < 0) {
 // Когда лексер принял символ:
 pos += width;
 ```
+
+```c++
+#include <cstdint>
+#include <fstream>
+#include <generator>
+#include <print>
+#include <stdexcept>
+#include <unicode/utf8.h>
+
+std::generator<char32_t> readUtf8(std::istream& in)
+{
+    char bytes[4];
+
+    while (in.get(bytes[0])) {
+        const auto first = static_cast<std::uint8_t>(bytes[0]);
+
+        if (U8_IS_SINGLE(first)) {
+            co_yield static_cast<char32_t>(first);
+            continue;
+        }
+
+        if (!U8_IS_LEAD(first))
+            throw std::runtime_error("Invalid UTF-8");
+
+        const int extra = U8_COUNT_TRAIL_BYTES(first);
+        if (!in.read(bytes + 1, extra)) {
+            if (in.bad())
+                throw std::runtime_error("Read error");
+            throw std::runtime_error("Truncated UTF-8");
+        }
+
+        int offset = 0;
+        UChar32 ch;
+        U8_NEXT(bytes, offset, 1 + extra, ch);
+
+        if (ch < 0)
+            throw std::runtime_error("Invalid UTF-8");
+
+        co_yield static_cast<char32_t>(ch);
+    }
+
+    if (!in.eof() || in.bad())
+        throw std::runtime_error("Read error");
+}
+```
+
+```c++
+auto chars = readUtf8(file);
+auto it = chars.begin();
+
+if (it != chars.end()) {
+    char32_t ch = *it;  // посмотреть текущий символ
+    ++it;               // прочитать следующий
+}
+```

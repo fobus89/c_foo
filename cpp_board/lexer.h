@@ -19,4 +19,5 @@ public:
     Result readIdent();
     Result readStr();
     Result readKeyword();
+    void readUTF8();
 };

@@ -321,12 +321,10 @@ int main()
 
     Number2 a = 42;
     Number2 b = 0.5;
+    Number2 c = 1;
 
-    Number2 x = a + b;
-    double y = a + b + x;
-
-    std::println("{}", y);
-
+    auto x = a + b + c; // тип x — Number2, внутри data — double 43.5
+    static_assert(std::same_as<decltype(x), Number2>);
     return 0;
     // auto a = makeNumber(42);   // int    — OK
     // auto b = makeNumber(3.14); // double — OK

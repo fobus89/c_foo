@@ -179,24 +179,183 @@ void foo(T &&v)
     Main2{std::forward<T>(v)};
 }
 
+enum class Kind
+{
+    none,
+    plus,
+    increment,
+    dot,
+    ellipsis,
+    greater,
+    shift,
+    shiftAssign,
+    unsignedShift,
+    unsignedShiftAssign
+};
+
+struct Rule
+{
+    std::string_view text;
+    Kind type;
+};
+
+constexpr Rule rules[] = {
+    {"+", Kind::plus},
+    {"++", Kind::increment},
+    {".", Kind::dot},
+    {"...", Kind::ellipsis},
+    {">", Kind::greater},
+    {">>", Kind::shift},
+    {">>=", Kind::shiftAssign},
+    {">>>", Kind::unsignedShift},
+    {">>>=", Kind::unsignedShiftAssign},
+};
+
+// using u32string = std::basic_string<char32_t>;
+
+// #include <string_view>
+
+// #include <simdutf.h>
+
+// std::string toUtf8(std::u32string_view source)
+// {
+//     std::string result(source.size() * 4, '\0');
+
+//     size_t size = simdutf::convert_utf32_to_utf8(
+//         source.data(),
+//         source.size(),
+//         result.data());
+
+//     result.resize(size);
+//     return result;
+// }
+
+struct String : std::string
+{
+    using std::string::string;
+
+    String repeat(std::size_t n) const
+    {
+        String result;
+        for (std::size_t i = 0; i < n; ++i)
+            result += *this;
+        return result;
+    }
+
+    auto some()
+    {
+        auto xx = this->size();
+
+        return xx;
+    }
+
+    String operator*(std::size_t count)
+    {
+        return repeat(count);
+    }
+
+    //     std::string operator*(std::size_t count)
+    //     {
+    //         return repeat(count);
+    //     }
+};
+
+template <>
+struct std::formatter<String, char>
+    : std::formatter<std::string_view, char>
+{
+};
+
+using Number = value::Type<double, int, float>;
+
+template <class T, class Variant>
+inline constexpr bool contains_type = false;
+
+template <class T, class... Types>
+inline constexpr bool contains_type<T, std::variant<Types...>> =
+    (std::same_as<T, Types> || ...);
+
+template <class T>
+    requires contains_type<T, Number>
+constexpr Number makeNumber(T value)
+{
+    return value;
+}
+
+constexpr Number operator+(const Number &a, const Number &b)
+{
+    return std::visit([](auto x, auto y) -> Number
+                      { return x + y; }, a, b);
+}
+
+struct Number2
+{
+    using Data = std::variant<double, int, float>;
+    Data data;
+
+    constexpr Number2(double x) : data(x) {}
+    constexpr Number2(int x) : data(x) {}
+    constexpr Number2(float x) : data(x) {}
+
+    constexpr operator double() const
+    {
+        return std::visit([](auto x)
+                          { return static_cast<double>(x); }, data);
+    }
+
+    friend constexpr Number2 operator+(const Number2 &a, const Number2 &b)
+    {
+        return std::visit([](auto x, auto y) -> Number2
+                          { return x + y; }, a.data, b.data);
+    }
+};
+
+// constexpr double operator+(const Number &a, const Number &b)
+// {
+//     return std::visit([](auto x, auto y)
+//                       { return static_cast<double>(x) + static_cast<double>(y); }, a, b);
+// }
+
 int main()
 {
 
-    int a = 12;
+    Number2 a = 42;
+    Number2 b = 0.5;
 
-    foo(25);
+    Number2 x = a + b;
+    double y = a + b + x;
 
-    foo(std::move(a));
-
-    return 0;
-
-    Intenger x{10};
-    Intenger y{12};
-    BinaryOp sum{Node{x}, Node{y}};
-    Node root{sum};
-    BinaryOp sum2{root, root};
-
-    std::println("{}", std::get<double>(sum2.eval()));
+    std::println("{}", y);
 
     return 0;
+    // auto a = makeNumber(42);   // int    — OK
+    // auto b = makeNumber(3.14); // double — OK
+    // auto c = makeNumber(1.5f); // float  — OK
+
+    // std::println("{}", std::get<double>(a + b + c));
+
+    // std::println("{}" a + b + c);
+
+    // return 0;
+    // String word = "ha";
+    // String result = word * 30;
+
+    // String word2 = result;
+
+    // std::println("{}", result);
+
+    // // std::u32string_view source = U"let число = 42;";
+
+    // // std::println("{}", toUtf8(source));
+    // return 0;
+
+    // Intenger x{10};
+    // Intenger y{12};
+    // BinaryOp sum{Node{x}, Node{y}};
+    // Node root{sum};
+    // BinaryOp sum2{root, root};
+
+    // std::println("{}", std::get<double>(sum2.eval()));
+
+    // return 0;
 }
